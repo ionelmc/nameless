@@ -26,7 +26,7 @@
         registry_host: '{{ registry_host }}'
         server_name: '{{ server_name }}'
         service_name: '{{ service_name }}'
-        user_id: '{{ user_id }}'
+        uid: '{{ uid }}'
       loop:
         - build
         - push
