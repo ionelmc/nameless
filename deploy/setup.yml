@@ -7,11 +7,48 @@
           registry_host: '{{ registry_host }}'
           app_version: '{{ app_version }}'
           compose_file: '{{ compose_file }}'
-          lsb: '{{ ansible_lsb.codename }}'
           host: '{{ ansible_host }}'
       debug:
         var: msg
-    - name: 'checking dirs'
+    - name: install pre-requisites
+      apt:
+        update_cache: yes
+        pkg:
+          - apt-transport-https
+          - ca-certificates
+          - curl
+          - gnupg
+          - python3-debian
+    - name: install docker.com repo
+      deb822_repository:
+        name: docker
+        types: [deb]
+        uris: "https://download.docker.com/linux/{{ ansible_facts.distribution | lower }}"
+        signed_by: "https://download.docker.com/linux/{{ ansible_facts.distribution | lower }}/gpg"
+        suites: ["{{ ansible_facts.distribution_release | lower }}"]
+        components: [stable]
+        state: present
+        enabled: yes
+    - name: install docker
+      apt:
+        pkg:
+          - docker-ce
+          - docker-ce-cli
+          - containerd.io
+          - docker-compose-plugin
+    - name: create service group
+      ansible.builtin.group:
+        name: service-{{ service_name }}
+        gid: '{{ user_id }}'
+    - name: create service user
+      ansible.builtin.user:
+        name: service-{{ service_name }}
+        uid: '{{ user_id }}'
+        group: 'service-{{ service_name }}'
+        # if mounting the docker socket
+        #groups: [ docker ]
+        system: true
+    - name: checking dirs
       stat:
         path: '{{ item }}'
       register: paths
@@ -19,19 +56,20 @@
         - /services/nginx/logs
         - /services/nginx/etc
         - /services/nginx/etc/renewal-hooks/deploy
-        - /services/{{ service_name }}/logs
         - /services/{{ service_name }}/emails
         - /services/{{ service_name }}/etc
+        - /services/{{ service_name }}/logs
+        - /services/{{ service_name }}/media
         - /services/{{ service_name }}/.well-known
         - /services/pg/logs
         - /services/pg/data
-    - name: 'making dirs'
+    - name: making dirs
       file:
         path: '{{ item.item }}'
         state: directory
       when: item.stat.exists == false
       loop: '{{ paths.results }}'
-    - name: 'fixing perms'
+    - name: fixing perms
       file:
         path: '/services/{{ item }}/logs'
         mode: 0777
@@ -39,7 +77,7 @@
         - nginx
         - '{{ service_name }}'
         - pg
-    - name: 'copy .env'
+    - name: copy .env
       tags: [ env ]
       copy:
         src: '{{ inventory_dir }}/.env'
@@ -48,7 +86,7 @@
       register: envfile
     - name: logrotate config
       copy:
-        dest: '/etc/logrotate.d/{{ item }}'
+        dest: '/etc/logrotate.d/service-{{ item }}'
         content: |
           /services/{{ item }}/logs/*.log {
             compress
@@ -65,30 +103,6 @@
         - nginx
         - '{{ service_name }}'
         - pg
-- hosts: all
-  tasks:
-    - name: install docker.com pre-requisites
-      apt:
-        update_cache: yes
-        pkg:
-          - python3-pip
-          - apt-transport-https
-          - ca-certificates
-          - curl
-          - gnupg
-    - name: install docker.com key
-      apt_key:
-        url: https://download.docker.com/linux/ubuntu/gpg
-    - name: install docker.com repo
-      apt_repository:
-        repo: 'deb [arch=amd64] https://download.docker.com/linux/ubuntu {{ ansible_lsb.codename }} stable'
-    - name: install docker
-      apt:
-        pkg:
-          - docker-ce
-          - docker-ce-cli
-          - containerd.io
-          - docker-compose-plugin
     - name: get available compose files
       tags: [ always ]
       find:
@@ -115,18 +129,18 @@
         line: 'COMPOSE_MENU=0'
     - name: allow http
       loop: '{{ groups.web }}'
-      ufw:
+      community.general.ufw:
         rule: allow
         proto: tcp
-        from: '{{ hostvars[item].ansible_default_ipv4.address }}'
+        from: '{{ hostvars[item].ansible_facts.default_ipv4.address }}'
         to: any
         port: '80'
     - name: allow https
       loop: '{{ groups.web }}'
-      ufw:
+      community.general.ufw:
         rule: allow
         proto: tcp
-        from: '{{ hostvars[item].ansible_default_ipv4.address }}'
+        from: '{{ hostvars[item].ansible_facts.default_ipv4.address }}'
         to: any
         port: '443'
     - name: log deployment
@@ -136,11 +150,12 @@
         dest: /services/deploy.log
         line: ===== {{ inventory_dir|basename }} setup @ {{ now() }} =====
     - name: update services after env update
-      when: envfile.changed and compose_files
+      when: envfile.changed and compose_files | length > 0
       tags: [ env ]
       shell:
         executable: /bin/bash
         cmd: |
           exec > >(tee -a /services/deploy.log) 2>&1
           set -euxo pipefail
+          date --iso-8601=s
           docker compose up --detach --quiet-pull --no-color

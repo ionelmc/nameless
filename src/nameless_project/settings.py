@@ -209,7 +209,6 @@ MEDIA_URL = "media/"
 # Default primary key field type
 # https://docs.djangoproject.com/en/stable/ref/settings/#default-auto-field
 
-DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 REDIS_HOST = env.str("REDIS_HOST")
 REDIS_PORT = env.int("REDIS_PORT", 6379)
@@ -256,8 +255,7 @@ LOGGING = {
         "asyncio": {"level": "INFO"},
         "django.db.backends": {"level": LOGGING_LEVEL},
         "django.request": {"level": LOGGING_LEVEL},
-        "httpcore": {"level": "WARNING"},
-        "httpx": {"level": "WARNING"},
+        "urllib3": {"level": "WARNING"},
         "parso": {"level": "WARNING"},
         "uvicorn": {"propagate": True},
     },

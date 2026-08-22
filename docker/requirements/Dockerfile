@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM python:3.14-trixie@sha256:6098c3241d19532bdb439d8c211e3e1c6cfa93c512fbd9118fa0b3d02a418a3e
+FROM python:3.14-trixie@sha256:20f4b272cb5d0f462c84645f8127d82e6fcfdc4006f4dd7f8859a5be4d5ef7a5
 
 ARG TZ=UTC
 
@@ -10,7 +10,7 @@ RUN <<EOF bash
     export DEBIAN_FRONTEND=noninteractive
 
     echo "deb http://apt.postgresql.org/pub/repos/apt trixie-pgdg main 18" > /etc/apt/sources.list.d/pgdg.list
-    curl https://www.postgresql.org/media/keys/ACCC4CF8.asc | gpg --dearmor > /etc/apt/trusted.gpg.d/apt.postgresql.org.gpg
+    curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc | gpg --dearmor > /etc/apt/trusted.gpg.d/apt.postgresql.org.gpg
     apt-get update
     apt-get install -y --no-install-recommends \
         libpq-dev=18.* libpq5=18.* \
@@ -23,7 +23,7 @@ EOF
 
 RUN <<EOF bash
     set -euxo pipefail
-    curl -fsSL https://github.com/astral-sh/uv/releases/download/0.9.5/uv-installer.sh | XDG_BIN_HOME=/usr/local/bin sh
+    curl -fsSL https://github.com/astral-sh/uv/releases/download/0.12.5/uv-installer.sh | XDG_BIN_HOME=/usr/local/bin sh
 EOF
 
 ENV CPUCOUNT=1

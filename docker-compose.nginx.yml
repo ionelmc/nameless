@@ -8,9 +8,6 @@ services:
     # Because this file is an overlay this service is not completely defined.
     environment:
       DJANGO_COLLECTSTATIC: x
-    volumes:
-      - ./.home/run:/var/app/run
-      - ./.home/static:/var/app/static
     stop_signal: SIGTERM
     command: [
       'uwsgi',
@@ -26,10 +23,11 @@ services:
       args:
         REQUIREMENTS: nginx
     volumes:
+      - ./.home/etc:/etc/app
       - ./.home/etc:/shared/${SERVER_NAME}/etc
+      - ./.home/media:/shared/${SERVER_NAME}/media
       - ./.home/run:/shared/${SERVER_NAME}/run
       - ./.home/static:/shared/${SERVER_NAME}/static
-      - ./.home/etc:/etc/app
     depends_on:
       - web
     ports:

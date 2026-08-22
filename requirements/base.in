@@ -1,12 +1,12 @@
-django
+django~=6.1
 
 # bare minimum stuff
 attrs
 django-admin-utils
 django-crispy-forms
 django-settings-export
-httpx
 lazy_object_proxy
+niquests[brotli,http3]
 python-dateutil
 sentry-sdk
 tzdata
@@ -31,15 +31,10 @@ sqlparse
 colorama
 
 # generic debugging
-remote-pdb
-aspectlib
 hunter
 
 # ipdb
 ipdb
-ipython
-jedi
-prompt_toolkit
 
 # cron
 yacron

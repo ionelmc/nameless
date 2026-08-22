@@ -45,6 +45,8 @@ services:
   {{ service_name }}:
     <<: *python
     command: [ 'uwsgi', '--ini', '/etc/app/uwsgi.ini' ]
+    environment:
+      UWSGI_LOGTO: /var/app/logs/uwsgi.log
   {{ service_name }}_worker:
     <<: *python
     command: [ 'pysu', 'app', '--', 'django-admin', 'rqworker' ]

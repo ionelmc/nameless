@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM python:3.14-trixie@sha256:6098c3241d19532bdb439d8c211e3e1c6cfa93c512fbd9118fa0b3d02a418a3e AS deps
+FROM python:3.14-trixie@sha256:20f4b272cb5d0f462c84645f8127d82e6fcfdc4006f4dd7f8859a5be4d5ef7a5 AS deps
 
 # DEBIAN_FRONTEND=noninteractive exists to prevent tzdata going nuts.
 # Maybe dpkg incorrectly detects interactive on buildkit containers?
@@ -8,7 +8,7 @@ RUN <<EOF bash
     export DEBIAN_FRONTEND=noninteractive
 
     echo "deb http://apt.postgresql.org/pub/repos/apt trixie-pgdg main 18" > /etc/apt/sources.list.d/pgdg.list
-    curl https://www.postgresql.org/media/keys/ACCC4CF8.asc | gpg --dearmor > /etc/apt/trusted.gpg.d/apt.postgresql.org.gpg
+    curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc | gpg --dearmor > /etc/apt/trusted.gpg.d/apt.postgresql.org.gpg
     apt-get update
     apt-get install -y --no-install-recommends \
         libpq-dev=18.* libpq5=18.* \
@@ -21,7 +21,7 @@ EOF
 RUN <<EOF bash
     set -euxo pipefail
     curl -fsSL 'https://bootstrap.pypa.io/get-pip.py' | python - --no-cache --disable-pip-version-check --upgrade --break-system-packages \
-    pip==25.3 setuptools==80.9.0
+    pip==26.2.1 setuptools==84.0.0
 EOF
 
 # This intents to be the sole Dockerfile for the project so allow building variants with different or no dependencies.
@@ -42,7 +42,7 @@ EOF
 
 ##################################
 ##################################
-FROM python:3.14-trixie@sha256:6098c3241d19532bdb439d8c211e3e1c6cfa93c512fbd9118fa0b3d02a418a3e AS certs
+FROM python:3.14-trixie@sha256:20f4b272cb5d0f462c84645f8127d82e6fcfdc4006f4dd7f8859a5be4d5ef7a5 AS certs
 ##################################
 ARG SERVER_NAME="localhost"
 
@@ -54,7 +54,7 @@ RUN mkdir /certs \
 
 #################
 #################
-FROM python:3.14-slim-trixie@sha256:4ed33101ee7ec299041cc41dd268dae17031184be94384b1ce7936dc4e5dead3
+FROM python:3.14-slim-trixie@sha256:ce40764625a4ff50df3548277632e7f96c4e77fe75fa848aae9885476e7df5a4
 #################
 RUN test -e /etc/apt/apt.conf.d/docker-clean # sanity check
 
@@ -67,12 +67,12 @@ RUN <<EOF bash
         curl gnupg
     echo "deb http://apt.postgresql.org/pub/repos/apt trixie-pgdg main 18" > /etc/apt/sources.list.d/pgdg.list
     echo "deb http://nginx.org/packages/mainline/debian/ trixie nginx" > /etc/apt/sources.list.d/nginx.list
-    curl https://www.postgresql.org/media/keys/ACCC4CF8.asc | gpg --dearmor > /etc/apt/trusted.gpg.d/apt.postgresql.org.gpg
-    curl http://nginx.org/keys/nginx_signing.key | gpg --dearmor > /etc/apt/trusted.gpg.d/nginx.org.gpg
+    curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc | gpg --dearmor > /etc/apt/trusted.gpg.d/apt.postgresql.org.gpg
+    curl -fsSL http://nginx.org/keys/nginx_signing.key | gpg --dearmor > /etc/apt/trusted.gpg.d/nginx.org.gpg
     apt-get update
     apt-get install -y --no-install-recommends \
         strace ltrace gdb lsof locate net-tools htop iputils-ping dnsutils \
-        nano vim tree less telnet socat byobu \
+        nano vim tree less telnet socat screen \
         rsync moreutils \
         graphviz \
         dumb-init \
@@ -96,7 +96,7 @@ RUN ln -fs /usr/share/zoneinfo/$TZ /etc/localtime \
  && dpkg-reconfigure -f noninteractive tzdata
 RUN <<EOF bash
     set -euxo pipefail
-    curl -fsSL https://github.com/astral-sh/uv/releases/download/0.9.5/uv-installer.sh | XDG_BIN_HOME=/usr/local/bin sh
+    curl -fsSL https://github.com/astral-sh/uv/releases/download/0.12.5/uv-installer.sh | XDG_BIN_HOME=/usr/local/bin sh
 EOF
 
 RUN --mount=type=bind,from=deps,src=/deps,target=/deps <<EOF bash
@@ -133,7 +133,8 @@ ARG DJANGO_SETTINGS_MODULE
 ENV DJANGO_SETTINGS_MODULE=$DJANGO_SETTINGS_MODULE
 
 ARG DJANGO_SECRET_KEY="n/a"
-ARG SERVER_NAME="localhost"
+ARG SERVER_NAME
+RUN test -n "$SERVER_NAME"
 ENV SERVER_NAME=$SERVER_NAME
 
 RUN mkdir -p /app /var/app/logs /var/app/static /var/app/run /etc/app /etc/app-defaults /etc/app-latest \
@@ -148,9 +149,12 @@ RUN <<'EOF' bash
     mkdir -p $pth_location
     echo /app/src > $pth_location/app.pth
 EOF
-RUN ln -sf /proc/self/fd/2 /var/app/logs/error.log \
- && ln -sf /proc/self/fd/2 /shared/$SERVER_NAME/logs/error.log \
- && ln -sf /proc/self/fd/1 /shared/$SERVER_NAME/logs/access.log
+
+RUN <<'EOF' bash
+    ln -sf /proc/self/fd/2 /var/app/logs/error.log
+    ln -sf /proc/self/fd/2 /shared/$SERVER_NAME/logs/nginx.log
+    ln -sf /proc/self/fd/1 /shared/$SERVER_NAME/logs/access.log
+EOF
 
 WORKDIR /app
 
@@ -163,7 +167,6 @@ COPY --link nginx.site.conf /etc/app-latest/
 COPY --link yacron.yml /etc/app-latest/
 COPY --link --from=certs --chmod=0644 /certs/* /etc/app-defaults/
 
-ARG SERVER_NAME="localhost"
 RUN <<EOF bash
     set -euxo pipefail
     envsubst '\$SERVER_NAME' < /etc/app-latest/nginx.site.conf | sponge /etc/app-latest/nginx.site.conf
