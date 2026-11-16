@@ -1,15 +1,4 @@
-django~=6.1
-
-# bare minimum stuff
-attrs
-django-admin-utils
-django-crispy-forms
-django-settings-export
-lazy_object_proxy
-niquests[brotli,http3]
-python-dateutil
-sentry-sdk
-tzdata
+django~=6.1.0
 
 # connectors
 psycopg[c]
@@ -18,6 +7,17 @@ pymemcache
 # container tooling
 holdup
 pysu
+
+# bare minimum stuff
+django-admin-utils
+django-crispy-forms
+django-removals
+django-settings-export
+lazy_object_proxy
+niquests[brotli,http3]
+python-dateutil
+sentry-sdk
+tzdata
 
 # django specific debug tooling
 django-debug-toolbar
@@ -37,12 +37,14 @@ hunter
 ipdb
 
 # cron
-yacron
-ruamel.yaml
+cronstable[speedups]
 # rq worker
 rq
 django-rq
 
+# webserver stuff
 uwsgi
 uwsgitop
 django-uwsgi-admin
+
+# project deps

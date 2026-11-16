@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM python:3.14-trixie@sha256:20f4b272cb5d0f462c84645f8127d82e6fcfdc4006f4dd7f8859a5be4d5ef7a5 AS deps
+FROM python:3.14-trixie@sha256:1cef1664561971647b94fedf437145415991d4feeda09c81df12acfad8829cde AS deps
 
 # DEBIAN_FRONTEND=noninteractive exists to prevent tzdata going nuts.
 # Maybe dpkg incorrectly detects interactive on buildkit containers?
@@ -21,7 +21,7 @@ EOF
 RUN <<EOF bash
     set -euxo pipefail
     curl -fsSL 'https://bootstrap.pypa.io/get-pip.py' | python - --no-cache --disable-pip-version-check --upgrade --break-system-packages \
-    pip==26.2.1 setuptools==84.0.0
+    pip==26.3 setuptools==84.2.1
 EOF
 
 # This intents to be the sole Dockerfile for the project so allow building variants with different or no dependencies.
@@ -42,7 +42,7 @@ EOF
 
 ##################################
 ##################################
-FROM python:3.14-trixie@sha256:20f4b272cb5d0f462c84645f8127d82e6fcfdc4006f4dd7f8859a5be4d5ef7a5 AS certs
+FROM python:3.14-trixie@sha256:1cef1664561971647b94fedf437145415991d4feeda09c81df12acfad8829cde AS certs
 ##################################
 ARG SERVER_NAME="localhost"
 
@@ -54,7 +54,7 @@ RUN mkdir /certs \
 
 #################
 #################
-FROM python:3.14-slim-trixie@sha256:ce40764625a4ff50df3548277632e7f96c4e77fe75fa848aae9885476e7df5a4
+FROM python:3.14-slim-trixie@sha256:9aaa474097d094040649f2162a627c0049b408f52138d980916788d80f04802f
 #################
 RUN test -e /etc/apt/apt.conf.d/docker-clean # sanity check
 
@@ -96,7 +96,7 @@ RUN ln -fs /usr/share/zoneinfo/$TZ /etc/localtime \
  && dpkg-reconfigure -f noninteractive tzdata
 RUN <<EOF bash
     set -euxo pipefail
-    curl -fsSL https://github.com/astral-sh/uv/releases/download/0.12.5/uv-installer.sh | XDG_BIN_HOME=/usr/local/bin sh
+    curl -fsSL https://github.com/astral-sh/uv/releases/download/0.13.8/uv-installer.sh | XDG_BIN_HOME=/usr/local/bin sh
 EOF
 
 RUN --mount=type=bind,from=deps,src=/deps,target=/deps <<EOF bash

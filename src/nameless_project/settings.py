@@ -146,6 +146,11 @@ CACHES = {
         "KEY_PREFIX": env.get("DJANGO_CACHE_KEY_PREFIX"),
         "LOCATION": env.get("DJANGO_CACHE_LOCATION"),
         "TIMEOUT": env.int("DJANGO_CACHE_TIMEOUT", 0) or None,
+        "OPTIONS": {
+            "no_delay": True,
+            "default_noreply": True,
+            "ignore_exc": not DEBUG,
+        },
     }
 }
 
@@ -362,6 +367,7 @@ if LOGGING_PATH:
 if DEBUG:
     INSTALLED_APPS += [
         "rosetta",
+        "django_removals",
     ]
 
 if DEBUG_SILK:
@@ -369,7 +375,10 @@ if DEBUG_SILK:
     SILKY_PYTHON_PROFILER = True
     SILKY_PYTHON_PROFILER_BINARY = True
 
-    MIDDLEWARE.insert(0, "silk.middleware.SilkyMiddleware")
+    MIDDLEWARE = [
+        "silk.middleware.SilkyMiddleware",
+        *MIDDLEWARE,
+    ]
     INSTALLED_APPS += [
         "silk",
     ]

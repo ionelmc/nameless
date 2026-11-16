@@ -4,68 +4,68 @@
 			{
 				"name": "memcached",
 				"tag": "1",
-				"digest": "eeb9eaa939ffaa2304899674c9e88a9247ec8e5e40e424a892df7b09914bd2ec",
+				"digest": "a395a1bcf5e0e2b0fa4a0142e12b4e24a2320ba4b7c6ffa8655a1a86e8f29dee",
 				"service": "mc"
 			},
 			{
 				"name": "postgres",
 				"tag": "18",
-				"digest": "06cad38a5d9f5d24b4d83d86def30795d5e4b757fedbf5281172b576dedcd941",
+				"digest": "2ea8630df176ad090ec92136dee850397c5af8781e4bcf2e4162593691c61bbc",
 				"dockerfile": "docker/postgres/Dockerfile",
 				"service": "pg"
 			},
 			{
 				"name": "python",
 				"tag": "3.14-trixie",
-				"digest": "20f4b272cb5d0f462c84645f8127d82e6fcfdc4006f4dd7f8859a5be4d5ef7a5",
+				"digest": "1cef1664561971647b94fedf437145415991d4feeda09c81df12acfad8829cde",
 				"dockerfile": "docker/python/Dockerfile",
 				"service": "python"
 			},
 			{
 				"name": "python",
 				"tag": "3.14-trixie",
-				"digest": "20f4b272cb5d0f462c84645f8127d82e6fcfdc4006f4dd7f8859a5be4d5ef7a5",
+				"digest": "1cef1664561971647b94fedf437145415991d4feeda09c81df12acfad8829cde",
 				"dockerfile": "docker/python/Dockerfile",
 				"service": "python"
 			},
 			{
 				"name": "python",
 				"tag": "3.14-slim-trixie",
-				"digest": "ce40764625a4ff50df3548277632e7f96c4e77fe75fa848aae9885476e7df5a4",
+				"digest": "9aaa474097d094040649f2162a627c0049b408f52138d980916788d80f04802f",
 				"dockerfile": "docker/python/Dockerfile",
 				"service": "python"
 			},
 			{
 				"name": "redis",
 				"tag": "8",
-				"digest": "691577adaf11927f4bb8871d40a5dd69a5c300d4453b742e8f6383c3e6e8d2e1",
+				"digest": "1f88291b4c57bdf249f02eb085a8669889b2d2954e91d4de5118a5da6b78dd53",
 				"service": "redis"
 			},
 			{
 				"name": "ubuntu",
 				"tag": "latest",
-				"digest": "2260313b31c8c011cd2eebe728008efac1b3982be73eb71348ea2648d2c0e09b",
+				"digest": "d66b366dac61b575bee2aef07e9c26e8070096fbe84a3d4d3eb0da069b5d76db",
 				"dockerfile": "docker/reloader/Dockerfile",
 				"service": "reloader"
 			},
 			{
 				"name": "python",
 				"tag": "3.14-trixie",
-				"digest": "20f4b272cb5d0f462c84645f8127d82e6fcfdc4006f4dd7f8859a5be4d5ef7a5",
+				"digest": "1cef1664561971647b94fedf437145415991d4feeda09c81df12acfad8829cde",
 				"dockerfile": "docker/python/Dockerfile",
 				"service": "worker"
 			},
 			{
 				"name": "python",
 				"tag": "3.14-trixie",
-				"digest": "20f4b272cb5d0f462c84645f8127d82e6fcfdc4006f4dd7f8859a5be4d5ef7a5",
+				"digest": "1cef1664561971647b94fedf437145415991d4feeda09c81df12acfad8829cde",
 				"dockerfile": "docker/python/Dockerfile",
 				"service": "worker"
 			},
 			{
 				"name": "python",
 				"tag": "3.14-slim-trixie",
-				"digest": "ce40764625a4ff50df3548277632e7f96c4e77fe75fa848aae9885476e7df5a4",
+				"digest": "9aaa474097d094040649f2162a627c0049b408f52138d980916788d80f04802f",
 				"dockerfile": "docker/python/Dockerfile",
 				"service": "worker"
 			}
@@ -76,38 +76,38 @@
 			{
 				"name": "postgres",
 				"tag": "18",
-				"digest": "06cad38a5d9f5d24b4d83d86def30795d5e4b757fedbf5281172b576dedcd941"
+				"digest": "2ea8630df176ad090ec92136dee850397c5af8781e4bcf2e4162593691c61bbc"
 			}
 		],
 		"docker/python/Dockerfile": [
 			{
 				"name": "python",
 				"tag": "3.14-trixie",
-				"digest": "20f4b272cb5d0f462c84645f8127d82e6fcfdc4006f4dd7f8859a5be4d5ef7a5"
+				"digest": "1cef1664561971647b94fedf437145415991d4feeda09c81df12acfad8829cde"
 			},
 			{
 				"name": "python",
 				"tag": "3.14-trixie",
-				"digest": "20f4b272cb5d0f462c84645f8127d82e6fcfdc4006f4dd7f8859a5be4d5ef7a5"
+				"digest": "1cef1664561971647b94fedf437145415991d4feeda09c81df12acfad8829cde"
 			},
 			{
 				"name": "python",
 				"tag": "3.14-slim-trixie",
-				"digest": "ce40764625a4ff50df3548277632e7f96c4e77fe75fa848aae9885476e7df5a4"
+				"digest": "9aaa474097d094040649f2162a627c0049b408f52138d980916788d80f04802f"
 			}
 		],
 		"docker/reloader/Dockerfile": [
 			{
 				"name": "ubuntu",
 				"tag": "latest",
-				"digest": "2260313b31c8c011cd2eebe728008efac1b3982be73eb71348ea2648d2c0e09b"
+				"digest": "d66b366dac61b575bee2aef07e9c26e8070096fbe84a3d4d3eb0da069b5d76db"
 			}
 		],
 		"docker/requirements/Dockerfile": [
 			{
 				"name": "python",
 				"tag": "3.14-trixie",
-				"digest": "20f4b272cb5d0f462c84645f8127d82e6fcfdc4006f4dd7f8859a5be4d5ef7a5"
+				"digest": "1cef1664561971647b94fedf437145415991d4feeda09c81df12acfad8829cde"
 			}
 		]
 	}

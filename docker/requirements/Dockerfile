@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM python:3.14-trixie@sha256:20f4b272cb5d0f462c84645f8127d82e6fcfdc4006f4dd7f8859a5be4d5ef7a5
+FROM python:3.14-trixie@sha256:1cef1664561971647b94fedf437145415991d4feeda09c81df12acfad8829cde
 
 ARG TZ=UTC
 
@@ -23,7 +23,7 @@ EOF
 
 RUN <<EOF bash
     set -euxo pipefail
-    curl -fsSL https://github.com/astral-sh/uv/releases/download/0.12.5/uv-installer.sh | XDG_BIN_HOME=/usr/local/bin sh
+    curl -fsSL https://github.com/astral-sh/uv/releases/download/0.13.8/uv-installer.sh | XDG_BIN_HOME=/usr/local/bin sh
 EOF
 
 ENV CPUCOUNT=1

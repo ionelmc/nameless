@@ -3,10 +3,10 @@
 # Volumes shouldn't either, but we're making a compromise for DRY-ness.
 services:
   mc:
-    image: memcached:1@sha256:eeb9eaa939ffaa2304899674c9e88a9247ec8e5e40e424a892df7b09914bd2ec
+    image: memcached:1@sha256:a395a1bcf5e0e2b0fa4a0142e12b4e24a2320ba4b7c6ffa8655a1a86e8f29dee
 
   redis:
-    image: redis:8@sha256:691577adaf11927f4bb8871d40a5dd69a5c300d4453b742e8f6383c3e6e8d2e1
+    image: redis:8@sha256:1f88291b4c57bdf249f02eb085a8669889b2d2954e91d4de5118a5da6b78dd53
 
   pg:
     build:
@@ -64,7 +64,7 @@ services:
       DJANGO_DEBUG_SQL:
       DJANGO_DEBUG_SQL_LIMIT:
       DJANGO_DEBUG_TOOLBAR:
-      DJANGO_SILK:
+      DJANGO_DEBUG_SILK:
       LOGGING_LEVEL:
       LOGGING_PATH:
     deploy:
